@@ -1,50 +1,62 @@
 import javax.swing.*;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+
+
 import java.awt.*;
-import java.awt.event.ActionEvent;
+
 import java.awt.event.ActionListener;
 
 /**
  * This class represents the full view of the MVC pattern of your car simulator.
- * It initializes with being center on the screen and attaching its controller in its state.
- * It communicates with the Controller by calling its methods when an action fires in
- * its components.
- * TODO: Write more actionListeners and wire the rest of the buttons
+ * It is "dumb": it does not know about the controller or the model.
+ * It only shows components and lets others register what should happen
+ * when a button is clicked (onGas, onBrake, ...).
  **/
 
 public class CarView extends JFrame {
     public static final int X = 800;
     public static final int Y = 600;
 
-    // The controller member
-    CarController carC;
+    private final DrawPanel drawPanel;
+    private final JPanel controlPanel = new JPanel();
 
-    //DrawPanel drawPanel = new DrawPanel(X, Y-240);
-    DrawPanel drawPanel;
-    JPanel controlPanel = new JPanel();
+    private final JPanel gasPanel =new JPanel();
+    private JSpinner gasSpinner;
+    private final JLabel gasLabel = new JLabel("Amount of gas");
 
-    JPanel gasPanel = new JPanel();
-    JSpinner gasSpinner;
-    int gasAmount = 50;
-    JLabel gasLabel = new JLabel("Amount of gas");
+    private final JButton gasButton = new JButton("Gas");
+    private final JButton brakeButton = new JButton("Brake");
+    private final JButton leftButton = new JButton("← Turn left ←");
+    private final JButton rightButton = new JButton("→ Turn right →");
+    private final JButton turboOnButton = new JButton("Saab Turbo on");
+    private final JButton turboOffButton = new JButton("Saab Turbo off");
+    private final JButton addCarButton = new JButton("Add car");
+    private final JButton removeCarButton = new JButton("Remove car");
 
-    JButton gasButton = new JButton("Gas");
-    JButton brakeButton = new JButton("Brake");
-    JButton leftButton = new JButton("← Turn left ←");
-    JButton rightButton = new JButton("→ Turn right →");
-    JButton turboOnButton = new JButton("Saab Turbo on");
-    JButton turboOffButton = new JButton("Saab Turbo off");
-
-    JButton startButton = new JButton("Start all cars");
-    JButton stopButton = new JButton("Stop all cars");
+    private final JButton startButton = new JButton("Start All cars");
+    private final JButton stopButton = new JButton("Stop all cars");
 
     // Constructor
-    public CarView(String framename, CarController cc, DrawPanel drawPanel) {
+    public CarView(String framename, DrawPanel drawPanel) {
         this.drawPanel = drawPanel;
-        this.carC = cc;
         initComponents(framename);
     }
+
+    // The spinner already holds the gas amount, so we read it from there
+    public int getGasAmount() {
+        return (int) gasSpinner.getValue();
+    }
+
+    // Let others decide what happens when a button is clicked
+    public void onGas(ActionListener l) { gasButton.addActionListener(l); }
+    public void onBrake(ActionListener l) { brakeButton.addActionListener(l); }
+    public void onTurnLeft(ActionListener l) { leftButton.addActionListener(l); }
+    public void onTurnRight(ActionListener l) { rightButton.addActionListener(l); }
+    public void onTurboOn(ActionListener l) { turboOnButton.addActionListener(l); }
+    public void onTurboOff(ActionListener l) { turboOffButton.addActionListener(l); }
+    public void onStart(ActionListener l) { startButton.addActionListener(l); }
+    public void onStop(ActionListener l) { stopButton.addActionListener(l); }
+    public void onAddCar(ActionListener l) { addCarButton.addActionListener(l); }
+    public void onRemoveCar(ActionListener l) { removeCarButton.addActionListener(l); }
 
     // Sets everything in place and fits everything
     // TODO: Take a good look and make sure you understand (roughly) how these methods and components work
@@ -56,14 +68,11 @@ public class CarView extends JFrame {
         this.add(drawPanel);
 
         SpinnerModel spinnerModel =
-                new SpinnerNumberModel(gasAmount, //initial value
+                new SpinnerNumberModel(50, //initial value
                         0, //min
                         100, //max
                         1);//step
         gasSpinner = new JSpinner(spinnerModel);
-        gasSpinner.addChangeListener(e -> {
-                gasAmount = (int) ((JSpinner)e.getSource()).getValue();
-        });
 
         gasPanel.setLayout(new BorderLayout());
         gasPanel.add(gasLabel, BorderLayout.PAGE_START);
@@ -79,10 +88,11 @@ public class CarView extends JFrame {
         controlPanel.add(turboOffButton, 3);
         controlPanel.add(leftButton, 4);
         controlPanel.add(rightButton, 5);
+        controlPanel.add(addCarButton, 6);
+        controlPanel.add(removeCarButton, 7);
         controlPanel.setPreferredSize(new Dimension((X/2)+4, 200));
         this.add(controlPanel);
         controlPanel.setBackground(Color.CYAN);
-
 
         startButton.setBackground(Color.blue);
         startButton.setForeground(Color.green);
@@ -93,48 +103,6 @@ public class CarView extends JFrame {
         stopButton.setForeground(Color.black);
         stopButton.setPreferredSize(new Dimension(X/5-15,200));
         this.add(stopButton);
-
-        // This actionListener is for the gas button only
-        // TODO: Create more for each component as necessary
-        gasButton.addActionListener(e -> {
-            carC.gas(gasAmount);
-        });
-
-        brakeButton.addActionListener(e -> {
-            carC.brake(gasAmount);
-        });
-
-        leftButton.addActionListener(e -> {
-            carC.turnLeft();
-        });
-        rightButton.addActionListener(e -> {
-            carC.turnRight();
-        });
-
-        turboOffButton.addActionListener(e -> {
-            carC.saabturboOff();
-        });
-
-        turboOnButton.addActionListener(e -> {
-            carC.saabturboOn();
-        });
-
-        startButton.addActionListener(e -> {
-            carC.startTimer();
-        });
-
-        stopButton.addActionListener(e -> {
-            carC.stopTimer();
-        });
-
-
-
-
-
-
-
-
-
 
 
         // Make the panel layout more compact

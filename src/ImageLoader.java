@@ -10,16 +10,16 @@ public class ImageLoader {
     public ImageLoader(){
         try {
             volvoImage = ImageIO.read(ImageLoader.class.getResourceAsStream("pics/Volvo240.jpg"));
-            volvoImage = ImageIO.read(ImageLoader.class.getResourceAsStream("pics/Saab95.jpg"));
+            saabImage = ImageIO.read(ImageLoader.class.getResourceAsStream("pics/Saab95.jpg"));
         } catch (IOException | IllegalArgumentException ex) {
             ex.printStackTrace();
 
         }
     }
-    public Image getImage(Car car){
-        if (car instanceof Volvo240){
+    public Image getImage(Drawable drawable){
+        if (drawable.getModelName().equals("Volvo240")){
             return volvoImage;
-        } else if (car instanceof Saab95) {
+        } else if (drawable.getModelName().equals("Saab95")) {
             return saabImage;
         }
         return null;

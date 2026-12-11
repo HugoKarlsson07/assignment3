@@ -1,17 +1,34 @@
 import java.util.ArrayList;
 import java.util.List;
 
-public class World{
+public class World implements ReadableWorld {
+    public static final int MAX_CARS = 10;
     private final List<Car> cars = new ArrayList<>();
     private final List<WorldObserver> observers = new ArrayList<>();
 
-    public List<Car> getCars() {
-        return cars;
+    @Override
+    public List<Drawable> getDrawables() {
+        return List.copyOf(cars);
     }
-    public void addCars(Car car){
+    public boolean addCar(Car car) {
+        if (car == null || cars.size() >= MAX_CARS) {
+            return false;
+        }
+        int index = cars.size();
+        car.setX((index / 4) * 120);
+        car.setY((index % 4) * 90);
         cars.add(car);
+        notifyObservers();
+        return true;
     }
 
+    public void removeCar() {
+        if (cars.isEmpty()) {
+            return;
+        }
+        cars.remove(cars.size() - 1);
+        notifyObservers();
+    }
 
 
     public void addObserver(WorldObserver o){
